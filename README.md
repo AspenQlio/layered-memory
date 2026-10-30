@@ -58,6 +58,25 @@ source .venv/bin/activate
 
 ## Usage
 
+### Python Library Usage
+
+```python
+from layered_memory import LayeredMemory, BotMemoryAdapter
+
+# 1. High-level client out of the box
+with LayeredMemory("sqlite:///./agent_memory.db", backend="hash") as mem:
+    raw = mem.capture("User prefers dark mode and concise answers.", tags=["ui_pref"])
+    insight = mem.distill(raw.id, title="User preferences", content="Prefers dark mode.")
+    
+    # RAG search directly formatted for LLM system prompt
+    context = mem.get_context_block("what theme does the user like?", max_chars=1000)
+
+# 2. Or connect to conversational bots directly
+bot = BotMemoryAdapter(database_url="sqlite:///./bot_memory.db")
+bot.record_turn("Hello!", "Hi! How can I help you?", user_id="alice")
+prompt = bot.augment_prompt("You are a helpful assistant.", "What was my previous question?")
+```
+
 ### Quick Start CLI
 
 ```bash

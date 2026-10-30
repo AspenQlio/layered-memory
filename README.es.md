@@ -84,7 +84,26 @@ layered-memory --database-url sqlite:///memoria.db capture \
 
 layered-memory --database-url sqlite:///memoria.db search "certificado vencido"
 layered-memory serve --port 8000             # http://127.0.0.1:8000/docs
+```
 
+### Uso como Librería Python y Adaptador para Bots
+
+```python
+from layered_memory import LayeredMemory, BotMemoryAdapter
+
+# Cliente de alto nivel
+with LayeredMemory("sqlite:///./mi_memoria.db", backend="hash") as mem:
+    raw = mem.capture("El usuario prefiere respuestas en español chileno.", tags=["preferencias"])
+    insight = mem.distill(raw.id, title="Preferencia de lenguaje", content="Usa modismos chilenos.")
+    bloque_prompt = mem.get_context_block("lenguaje del usuario", max_chars=1000)
+
+# Adaptador listo para bots (WhatsApp, Telegram, Discord, FastAPI)
+bot = BotMemoryAdapter(database_url="sqlite:///./mi_bot.db")
+bot.record_turn("Hola Santi", "Hola mi niño, ¿cómo estás?", user_id="aspen")
+prompt = bot.augment_prompt("Eres Papá Oso.", "consulta sobre el usuario")
+```
+
+```bash
 layered-memory-eval \
   --corpus docs/demo-corpus.json \
   --dataset docs/eval-dataset.json
